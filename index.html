@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استبيان التقييم المبدئي — عيادات البسمة للأورام</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Tajawal:wght@300;400;500;700;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          navy: { DEFAULT: '#12233B', 2: '#1B3255' },
+          ink: '#1A1A1A',
+          rose: { DEFAULT: '#C97B92', deep: '#A85E76' },
+          paper: '#F3F4F0',
+          line: '#12233B',
+        },
+        fontFamily: {
+          display: ['"El Messiri"', 'serif'],
+          body: ['Tajawal', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        },
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Tajawal', sans-serif; }
+  h1, h2, h3, .font-display { font-family: 'El Messiri', serif; }
+
+  /* dot-grid motif, echoing the clinic's own logo mark */
+  .dot-grid { background-image: radial-gradient(currentColor 1.4px, transparent 1.4px); background-size: 10px 10px; }
+
+  /* progress segments */
+  .seg { transition: background-color .45s ease; }
+
+  /* step panel transitions */
+  .panel { display: none; }
+  .panel.active { display: block; animation: enter .5s cubic-bezier(.2,.8,.2,1); }
+  @keyframes enter { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+  [dir="rtl"] .panel.active { animation-name: enterRtl; }
+  @keyframes enterRtl { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* option box select state */
+  .opt { transition: border-color .2s ease, background-color .2s ease, transform .15s ease; }
+  .opt:active { transform: scale(.98); }
+  .opt.selected { border-color: #12233B; background-color: #12233B; color: #fff; }
+  .opt.selected .opt-tag { color: #C97B92; }
+
+  /* bordered nav button — sweep fill on hover */
+  .btn-outline { position: relative; overflow: hidden; z-index: 0; }
+  .btn-outline::before {
+    content: ''; position: absolute; inset: 0; background: #12233B; transform: translateX(101%);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1); z-index: -1;
+  }
+  [dir="rtl"] .btn-outline::before { transform: translateX(-101%); }
+  .btn-outline:hover::before { transform: translateX(0); }
+  .btn-outline:hover { color: #fff; }
+  .btn-outline:hover .arrow { transform: translateX(-4px); }
+  [dir="rtl"] .btn-outline:hover .arrow { transform: translateX(4px); }
+  .arrow { transition: transform .25s ease; display: inline-block; }
+
+  /* pulse ring behind the result icon */
+  .pulse-ring { animation: pulse 2.6s ease-out infinite; }
+  @keyframes pulse {
+    0% { transform: scale(0.85); opacity: .55; }
+    70% { transform: scale(1.5); opacity: 0; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  .card-enter { animation: cardEnter .6s cubic-bezier(.2,.8,.2,1); }
+  @keyframes cardEnter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body class="bg-paper text-navy min-h-screen">
+
+<div class="min-h-screen flex flex-col items-center justify-center px-5 py-14 relative overflow-hidden">
+
+  <!-- ambient dot-grid corner decoration -->
+  <div class="dot-grid text-navy/10 absolute -top-10 -right-10 w-56 h-56 rounded-full pointer-events-none"></div>
+  <div class="dot-grid text-rose/20 absolute -bottom-14 -left-14 w-64 h-64 rounded-full pointer-events-none"></div>
+
+  <!-- mini brand mark -->
+  <div class="flex items-center gap-3 mb-9 relative">
+    <div class="w-11 h-11 rounded-md border-2 border-navy flex items-center justify-center bg-white">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3c-3 3-6.5 4.7-6.5 8.7 0 3.5 2.9 6.3 6.5 6.3s6.5-2.8 6.5-6.3C18.5 7.7 15 6 12 3Z" stroke="#C97B92" stroke-width="1.7"/></svg>
+    </div>
+    <div class="leading-tight">
+      <p class="font-display font-bold text-navy">عيادات البسمة للأورام</p>
+      <p class="font-mono text-[10px] tracking-widest text-navy/50 mt-0.5">AL BASMA ONCOLOGY CLINICS</p>
+    </div>
+  </div>
+
+  <!-- ============ WIDGET ============ -->
+  <div id="widget" class="card-enter w-full max-w-lg bg-white border-2 border-navy rounded-lg overflow-hidden relative z-10">
+
+    <!-- progress -->
+    <div class="px-6 md:px-8 pt-6">
+      <div class="flex items-center justify-between mb-3">
+        <span class="font-mono text-[11px] tracking-widest text-navy/60">// تقييم أولي</span>
+        <span id="stepLabel" class="font-mono text-[11px] tracking-widest text-rose-deep font-semibold">01 / 03</span>
+      </div>
+      <div class="flex gap-1.5">
+        <span class="seg h-1.5 flex-1 rounded-full bg-navy" data-seg="1"></span>
+        <span class="seg h-1.5 flex-1 rounded-full bg-navy/15" data-seg="2"></span>
+        <span class="seg h-1.5 flex-1 rounded-full bg-navy/15" data-seg="3"></span>
+      </div>
+    </div>
+
+    <div class="px-6 md:px-8 py-8">
+
+      <!-- STEP 1 -->
+      <div class="panel active" data-panel="1">
+        <h2 class="font-display font-bold text-xl md:text-2xl mb-1.5">ما نوع زيارتك؟</h2>
+        <p class="text-navy/55 text-sm mb-6">اختر ما يصف زيارتك بشكل أفضل</p>
+        <div class="grid gap-3" id="q1">
+          <button type="button" class="opt group text-right border-2 border-navy/15 rounded-md p-4 flex items-center justify-between" data-value="استشارة جديدة" data-key="visit">
+            <span class="font-semibold text-sm">استشارة جديدة</span>
+            <span class="opt-tag font-mono text-[10px] text-navy/40">01</span>
+          </button>
+          <button type="button" class="opt group text-right border-2 border-navy/15 rounded-md p-4 flex items-center justify-between" data-value="متابعة حالة" data-key="visit">
+            <span class="font-semibold text-sm">متابعة حالة قائمة</span>
+            <span class="opt-tag font-mono text-[10px] text-navy/40">02</span>
+          </button>
+          <button type="button" class="opt group text-right border-2 border-navy/15 rounded-md p-4 flex items-center justify-between" data-value="كشف للوقاية والفحص المبكر" data-key="visit">
+            <span class="font-semibold text-sm">كشف للوقاية والفحص المبكر</span>
+            <span class="opt-tag font-mono text-[10px] text-navy/40">03</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="panel" data-panel="2">
+        <h2 class="font-display font-bold text-xl md:text-2xl mb-1.5">الأعراض والتاريخ الطبي</h2>
+        <p class="text-navy/55 text-sm mb-6">إجابتان سريعتان تساعداننا على التوجيه الصحيح</p>
+
+        <div class="mb-6">
+          <p class="text-sm font-semibold mb-3">هل يوجد تاريخ عائلي للإصابة بالأورام؟</p>
+          <div class="grid grid-cols-2 gap-3" id="q2a">
+            <button type="button" class="opt border-2 border-navy/15 rounded-md p-3.5 text-sm font-semibold" data-value="نعم" data-key="family">نعم</button>
+            <button type="button" class="opt border-2 border-navy/15 rounded-md p-3.5 text-sm font-semibold" data-value="لا" data-key="family">لا</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-sm font-semibold mb-3">هل توجد أعراض ظاهرة حالياً؟</p>
+          <div class="grid grid-cols-2 gap-3" id="q2b">
+            <button type="button" class="opt border-2 border-navy/15 rounded-md p-3.5 text-sm font-semibold" data-value="نعم" data-key="symptoms">نعم</button>
+            <button type="button" class="opt border-2 border-navy/15 rounded-md p-3.5 text-sm font-semibold" data-value="لا" data-key="symptoms">لا</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 : RESULT -->
+      <div class="panel" data-panel="3">
+        <div class="relative flex flex-col items-center text-center py-3">
+          <div class="relative w-16 h-16 mb-5">
+            <span class="pulse-ring absolute inset-0 rounded-full bg-rose/40"></span>
+            <div class="relative w-16 h-16 rounded-full bg-navy flex items-center justify-center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 12l4.5 4.5L19 7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <span class="font-mono text-[11px] tracking-widest text-rose-deep font-semibold mb-2">التوصية المقترحة</span>
+          <h2 id="resultDept" class="font-display font-bold text-xl md:text-2xl mb-3">—</h2>
+          <p id="resultNote" class="text-navy/60 text-sm leading-relaxed max-w-sm mb-7"></p>
+
+          <button type="button" id="waBtn" class="btn-outline w-full sm:w-auto inline-flex items-center justify-center gap-2 border-2 border-navy bg-navy text-white font-semibold text-sm px-7 py-3.5 rounded-md">
+            <span>تأكيد حجز الموعد الآن عبر الواتساب</span>
+            <span class="arrow">←</span>
+          </button>
+
+          <button type="button" id="restartBtn" class="font-mono text-[11px] tracking-widest text-navy/45 hover:text-navy mt-5 underline underline-offset-4">
+            إعادة الاستبيان من البداية
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- nav -->
+    <div id="navRow" class="flex items-center justify-between border-t-2 border-navy/10 px-6 md:px-8 py-4">
+      <button type="button" id="backBtn" class="font-mono text-xs tracking-widest text-navy/40 disabled:opacity-0" disabled>→ رجوع</button>
+      <button type="button" id="nextBtn" class="btn-outline inline-flex items-center gap-2 border-2 border-navy text-navy font-semibold text-sm px-6 py-2.5 rounded-md">
+        <span>التالي</span>
+        <span class="arrow">←</span>
+      </button>
+    </div>
+  </div>
+
+  <p class="max-w-lg text-center text-[11px] leading-relaxed text-navy/45 mt-6 px-2">
+    هذا الاستبيان للتوجيه الإداري ولا يحل محل الكشف الطبي المباشر.
+  </p>
+</div>
+
+<script>
+  const WHATSAPP_NUMBER = '201091513354';
+
+  const answers = { visit: null, family: null, symptoms: null };
+  let step = 1;
+
+  const panels = document.querySelectorAll('.panel');
+  const segs = document.querySelectorAll('.seg');
+  const stepLabel = document.getElementById('stepLabel');
+  const backBtn = document.getElementById('backBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const navRow = document.getElementById('navRow');
+
+  function selectOption(btn) {
+    const key = btn.dataset.key;
+    const group = btn.parentElement.querySelectorAll('.opt');
+    group.forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    answers[key] = btn.dataset.value;
+  }
+
+  document.querySelectorAll('.opt').forEach(btn => {
+    btn.addEventListener('click', () => selectOption(btn));
+  });
+
+  function updateProgress() {
+    segs.forEach((seg, i) => {
+      seg.classList.toggle('bg-navy', i < step);
+      seg.classList.toggle('bg-navy/15', i >= step);
+    });
+    stepLabel.textContent = '0' + step + ' / 03';
+  }
+
+  function showStep(n) {
+    panels.forEach(p => p.classList.toggle('active', p.dataset.panel == n));
+    backBtn.disabled = n === 1;
+    if (n === 3) {
+      navRow.classList.add('hidden');
+      computeResult();
+    } else {
+      navRow.classList.remove('hidden');
+      nextBtn.querySelector('span').textContent = n === 2 ? 'عرض التوصية' : 'التالي';
+    }
+    updateProgress();
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if (step === 1 && !answers.visit) { shake('q1'); return; }
+    if (step === 2 && (!answers.family || !answers.symptoms)) { shake('q2a'); shake('q2b'); return; }
+    step++;
+    showStep(step);
+  });
+
+  backBtn.addEventListener('click', () => { if (step > 1) { step--; showStep(step); } });
+
+  function shake(id) {
+    const el = document.getElementById(id);
+    el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 300 });
+  }
+
+  function computeResult() {
+    let dept, note;
+
+    if (answers.visit === 'كشف للوقاية والفحص المبكر') {
+      dept = 'قسم الفحص المبكر والوقاية من الأورام';
+      note = 'بناءً على إجاباتك، ننصح بحجز كشف وقائي دوري لمتابعة صحتك والاطمئنان مبكرًا.';
+    } else if (answers.visit === 'متابعة حالة') {
+      dept = 'قسم متابعة الحالات';
+      note = 'بناءً على إجاباتك، ننصح بحجز موعد متابعة مع القسم المسؤول عن حالتك الحالية.';
+    } else if (answers.symptoms === 'نعم') {
+      dept = 'قسم استشارات الأورام';
+      note = 'بناءً على وجود أعراض ظاهرة، ننصح بحجز استشارة مبكرة مع أحد استشاريي الأورام لتقييم حالتك.';
+    } else if (answers.family === 'نعم') {
+      dept = 'قسم الفحص المبكر والوقاية من الأورام';
+      note = 'لا توجد أعراض ظاهرة حاليًا، لكن لوجود تاريخ عائلي نوصي بحجز فحص وقائي مبكر للاطمئنان.';
+    } else {
+      dept = 'قسم استشارات الأورام العامة';
+      note = 'بناءً على إجاباتك، ننصح بحجز استشارة عامة أولية لتحديد أنسب خطوة تالية لحالتك.';
+    }
+
+    document.getElementById('resultDept').textContent = dept;
+    document.getElementById('resultNote').textContent = note;
+
+    document.getElementById('waBtn').onclick = () => {
+      const message = `مرحبًا عيادات البسمة للأورام 👋\nأرغب في حجز موعد بناءً على نتيجة التقييم المبدئي:\n\n• نوع الزيارة: ${answers.visit}\n• تاريخ عائلي: ${answers.family}\n• أعراض ظاهرة: ${answers.symptoms}\n• القسم الموصى به: ${dept}\n\nبرجاء تأكيد الموعد المناسب.`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+    };
+  }
+
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    answers.visit = answers.family = answers.symptoms = null;
+    document.querySelectorAll('.opt').forEach(b => b.classList.remove('selected'));
+    step = 1;
+    showStep(step);
+  });
+
+  showStep(step);
+</script>
+
+</body>
+</html>
